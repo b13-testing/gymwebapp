@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports: ['127.0.0.1:8000:8000']
+    environment:
+      USDA_API_KEY: ${USDA_API_KEY:-}
+    volumes: ['fitness:/data']
+    restart: unless-stopped
+volumes:
+  fitness:

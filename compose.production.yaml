@@ -1,0 +1,27 @@
+services:
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE}
+    environment:
+      USDA_API_KEY: ${USDA_API_KEY:?Set USDA_API_KEY}
+      DATABASE_PATH: /data/fitness.db
+    volumes: [fitness:/data]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  proxy:
+    image: caddy:2.10
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+volumes:
+  fitness:
+  caddy_data:
+  caddy_config:
